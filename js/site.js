@@ -132,21 +132,75 @@ const restaurantDate = new Intl.DateTimeFormat("sv-SE", {
 });
 reservationDate.min = restaurantDate.format(new Date());
 
+const holidayBooking = document.querySelector("#rezervisi-pecenje");
+const holidayDialog = document.querySelector(".holiday-dialog");
+const holidayForm = document.querySelector("#holiday-form");
+const holidayPhone = holidayForm.elements.namedItem("telefon");
+holidayPhone.addEventListener("input", () => holidayPhone.setCustomValidity(""));
+
+if (typeof holidayDialog.showModal === "function") {
+  const closeButton = holidayBooking.querySelector(".holiday-close");
+  closeButton.hidden = false;
+  holidayDialog.append(holidayBooking);
+  closeButton.addEventListener("click", () => holidayDialog.close());
+
+  function openHolidayBooking() {
+    if (holidayDialog.open) return;
+    holidayDialog.showModal();
+    holidayForm.elements.namedItem("praznik").focus();
+  }
+
+  document.querySelectorAll("[data-holiday-open]").forEach(link => {
+    link.setAttribute("aria-haspopup", "dialog");
+    link.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openHolidayBooking();
+    });
+  });
+
+  function openHolidayFromHash() {
+    if (location.hash === "#rezervisi-pecenje") openHolidayBooking();
+  }
+
+  openHolidayFromHash();
+  window.addEventListener("hashchange", openHolidayFromHash);
+}
+
+function normalizedPhone(value) {
+  if (!/^\+?[0-9\s()./-]+$/.test(value)) return "";
+  const compact = value.replace(/[\s()./-]/g, "");
+  const international = compact.replace(/^00/, "+");
+  const serbian = /^(?:\+381|0)([1-6][0-9]{7,9})$/.exec(international);
+  if (serbian) return `+381${serbian[1]}`;
+  if (international.startsWith("+381")) return "";
+  return /^\+(?!([0-9])\1+$)[1-9][0-9]{6,14}$/.test(international) ? international : "";
+}
+
+const confirmationMessages = {
+  reservation: "Upit je poslat. Javićemo vam se da potvrdimo termin.",
+  holiday: "Upit je poslat. Pozvaćemo vas da potvrdimo rezervaciju.",
+  contact: "Poruka je uspešno poslata."
+};
+
 document.querySelectorAll("[data-mail-form]").forEach(form => {
   const button = form.querySelector("[type=submit]");
   const status = form.querySelector(".form-status");
-  const isReservation = form.dataset.mailForm === "reservation";
+  const formType = form.dataset.mailForm;
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
     if (button.disabled) return;
 
-    const data = Object.fromEntries(new FormData(form));
-    if (isReservation) {
-      const [year, month, day] = data.date.split("-");
-      data.datum = `${day}.${month}.${year}. u ${data.time}`;
-      delete data.date;
-      delete data.time;
+    const data = new FormData(form);
+    if (formType === "holiday") {
+      const phone = normalizedPhone(holidayPhone.value.trim());
+      if (!phone) {
+        holidayPhone.setCustomValidity("Unesite ispravan broj telefona, npr. 063 123 4567 ili +381 63 123 4567.");
+        holidayPhone.reportValidity();
+        return;
+      }
+      data.set("telefon", phone);
     }
 
     button.disabled = true;
@@ -156,15 +210,14 @@ document.querySelectorAll("[data-mail-form]").forEach(form => {
     try {
       const response = await fetch(form.action, {
         method: form.method,
-        headers: { Accept: "application/json", "Content-Type": "application/json" },
-        body: JSON.stringify(data)
+        headers: { Accept: "application/json" },
+        body: new URLSearchParams(data)
       });
-      if (!response.ok) throw new Error("Formspree request failed");
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) throw new Error("Slanje upita nije uspelo");
       form.reset();
       status.dataset.state = "success";
-      status.textContent = isReservation
-        ? "Upit je poslat. Javićemo vam se da potvrdimo termin."
-        : "Poruka je uspešno poslata.";
+      status.textContent = confirmationMessages[formType];
     } catch {
       status.dataset.state = "error";
       status.textContent = "Slanje nije uspelo. Pokušajte ponovo ili nas pozovite na 063 621 703.";

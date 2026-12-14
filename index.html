@@ -9,12 +9,12 @@
   <meta property="og:description" content="Roštilj, pečenje i domaća kuvana jela. Pogledajte jelovnik i rezervišite sto.">
   <meta property="og:image" content="https://kafanakodtruca.rs/img/rostilj.jpg">
   <title>Kafana kod Truca | Drakčići, Kraljevo</title>
-  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-96.png" type="image/png" sizes="96x96">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <script type="module" src="js/site.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261214-2">
+  <script type="module" src="js/site.js?v=20261214"></script>
 </head>
 <body>
   <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -25,6 +25,7 @@
         <span class="brand-text"><small>Kafana</small><strong>kod Truca</strong></span>
       </a>
       <nav class="site-nav" aria-label="Glavna navigacija">
+        <a class="holiday-nav" href="#rezervisi-pecenje" data-holiday-open>Praznično pečenje</a>
         <a href="#jelovnik">Jelovnik</a>
         <a href="#usluge">Usluge</a>
         <a href="#o-nama">O kafani</a>
@@ -35,6 +36,61 @@
   </header>
 
   <main id="sadrzaj">
+    <section class="holiday-strip" aria-labelledby="holiday-offer-title">
+      <div class="wrap holiday-strip-inner">
+        <img src="img/praznicno-pecenje.jpg" alt="" width="740" height="400">
+        <div class="holiday-strip-copy">
+          <p>Nova godina i Božić</p>
+          <h2 id="holiday-offer-title">Rezerviši pečenje za praznike</h2>
+          <p>Praseće i jagnjeće pečenje, kao i roštilj, na kilogram.</p>
+        </div>
+        <a class="button holiday-button" href="#rezervisi-pecenje" data-holiday-open>Rezerviši pečenje <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <dialog class="holiday-dialog" aria-labelledby="holiday-form-title"></dialog>
+    <section class="holiday-booking" id="rezervisi-pecenje" aria-labelledby="holiday-form-title">
+      <button class="holiday-close" type="button" aria-label="Zatvori obrazac" hidden>×</button>
+      <h2 id="holiday-form-title">Praznična rezervacija</h2>
+      <p class="holiday-intro">Izaberite praznik, jelo i količinu. Pozvaćemo vas da potvrdimo rezervaciju i dogovorimo preuzimanje.</p>
+      <form id="holiday-form" data-mail-form="holiday" action="posalji-upit.php" method="POST">
+        <input type="hidden" name="form_type" value="holiday">
+        <input type="text" name="website" autocomplete="off" hidden>
+        <div class="form-grid">
+          <label>Praznik
+            <select name="praznik" required>
+              <option value="">Izaberite praznik</option>
+              <option>Nova godina</option>
+              <option>Božić</option>
+            </select>
+          </label>
+          <label>Vrsta jela
+            <select name="jelo" required>
+              <option value="">Izaberite jelo</option>
+              <option>Praseće pečenje</option>
+              <option>Jagnjeće pečenje</option>
+              <option>Roštilj</option>
+            </select>
+          </label>
+          <label class="wide">Količina (kg)
+            <input type="text" name="kilogrami" inputmode="decimal" maxlength="15" pattern="(?:0*[1-9][0-9]*(?:[.,][0-9]+)?|0*[.,][0-9]*[1-9][0-9]*)" title="Unesite količinu veću od nule, npr. 2,5 kg." placeholder="npr. 2,5" required>
+          </label>
+          <label>Ime
+            <input type="text" name="ime" autocomplete="given-name" maxlength="60" pattern=".*\S.*" required>
+          </label>
+          <label>Prezime
+            <input type="text" name="prezime" autocomplete="family-name" maxlength="60" pattern=".*\S.*" required>
+          </label>
+          <label class="wide">Broj telefona
+            <input type="tel" name="telefon" autocomplete="tel" maxlength="40" placeholder="npr. 063 123 4567" aria-describedby="holiday-phone-hint" required>
+            <small id="holiday-phone-hint">Za broj iz inostranstva unesite i pozivni broj zemlje.</small>
+          </label>
+        </div>
+        <button class="button button-dark" type="submit">Pošalji rezervaciju <span aria-hidden="true">↗</span></button>
+        <p class="form-status" role="status"></p>
+      </form>
+    </section>
+
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-media">
         <img src="img/rostilj.jpg" alt="Roštilj i prilozi posluženi na drvenoj dasci u kafani" width="1200" height="1600" fetchpriority="high">
@@ -154,8 +210,9 @@
           <p>Pošaljite nam željeni termin. Javićemo vam se da potvrdimo rezervaciju.</p>
           <a class="link-light" href="tel:+38163621703">Pozovi 063 621 703 <span aria-hidden="true">↗</span></a>
         </div>
-        <form id="reservation-form" data-mail-form="reservation" action="https://formspree.io/f/manqqpaq" method="POST">
-          <input type="hidden" name="subject" value="Upit za rezervaciju – Kafana kod Truca">
+        <form id="reservation-form" data-mail-form="reservation" action="posalji-upit.php" method="POST">
+          <input type="hidden" name="form_type" value="reservation">
+          <input type="text" name="website" autocomplete="off" hidden>
           <div class="form-grid">
             <label>Ime i prezime <input type="text" name="name" autocomplete="name" required maxlength="100"></label>
             <label>Imejl <input type="email" name="email" autocomplete="email" required maxlength="254"></label>
@@ -184,7 +241,9 @@
         </div>
         <details class="contact-details" id="kontakt-poruka">
           <summary>Pošalji poruku</summary>
-          <form id="contact-form" data-mail-form="contact" action="https://formspree.io/f/manqqpaq" method="POST">
+          <form id="contact-form" data-mail-form="contact" action="posalji-upit.php" method="POST">
+            <input type="hidden" name="form_type" value="contact">
+            <input type="text" name="website" autocomplete="off" hidden>
             <div class="form-grid">
               <label>Ime i prezime <input type="text" name="name" autocomplete="name" maxlength="100" required></label>
               <label>Imejl <input type="email" name="email" autocomplete="email" maxlength="254" required></label>
